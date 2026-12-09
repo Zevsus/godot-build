@@ -15,7 +15,13 @@ jobs:
       - name: Установка зависимостей
         run: |
           sudo apt-get update
-          sudo apt-get install -y scons pkg-config openjdk-17-jdk wget xz-utils
+          sudo apt-get install -y scons pkg-config wget xz-utils
+
+      - name: Настройка Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
 
       - name: Скачивание и распаковка исходников Godot
         run: |
