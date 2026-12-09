@@ -30,7 +30,7 @@ jobs:
           tar -xf godot.tar.xz -C godot --strip-components=1
           rm godot.tar.xz
 
-      - name: Компиляция Android шаблона с AES-256
+       - name: Компиляция, LTO-оптимизация и очистка символов
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
@@ -53,11 +53,15 @@ jobs:
           EOF
 
           cd godot
-          COMMON_FLAGS="platform=android target=template_release debug_symbols=no optimize=size script_aes256_encryption_key=${{ secrets.GODOT_AES_KEY }} -j$(nproc)"
+          COMMON_FLAGS="platform=android target=template_release debug_symbols=no optimize=size lto=full script_aes256_encryption_key=${{ secrets.GODOT_AES_KEY }} -j$(nproc)"
           
           scons $COMMON_FLAGS arch=arm64 generate_apk=no
           scons $COMMON_FLAGS arch=arm32 generate_apk=no
           scons $COMMON_FLAGS arch=x86_64 generate_apk=no
+          
+          # Очистка всех скомпилированных .so библиотек от символов через llvm-strip из NDK
+          LLVM_STRIP=$(find "$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt" -name "llvm-strip" | head -n 1)
+          find platform/android/java/lib/libs -name "*.so" -exec "$LLVM_STRIP" --strip-all {} +
           
           cd platform/android/java
           ./gradlew generateGodotTemplates --refresh-dependencies
