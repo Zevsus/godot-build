@@ -32,11 +32,25 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+          cache: 'pip'
+          cache-dependency-path: '**/requirements.txt'
 
       - name: Install packages
-        run: |
-          pip install -q playwright
-          playwright install chromium --with-deps > /dev/null
+        run: pip install -q playwright
+
+      - name: Cache browser binaries
+        id: browser-cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-chromium-v1
+
+      - name: Install browser
+        if: steps.browser-cache.outputs.cache-hit != 'true'
+        run: playwright install chromium > /dev/null
+
+      - name: Install browser system deps
+        run: playwright install-deps chromium > /dev/null
 
       - name: Execute task
         run: python run.py "${{ github.event.inputs.target }}"
