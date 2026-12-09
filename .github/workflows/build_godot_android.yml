@@ -1,0 +1,50 @@
+name: Build Encrypted Godot Android Template
+
+on:
+  workflow_dispatch:
+    inputs:
+      godot_version:
+        description: 'Версия Godot (например, 4.7.2-stable)'
+        required: true
+        default: '4.7.2-stable'
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Установка зависимостей
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y scons pkg-config openjdk-17-jdk wget xz-utils
+
+      - name: Скачивание и распаковка исходников Godot
+        run: |
+          wget --tries=5 --waitretry=5 https://github.com/godotengine/godot/releases/download/${{ github.event.inputs.godot_version }}/godot-${{ github.event.inputs.godot_version }}.tar.xz -O godot.tar.xz
+          mkdir -p godot
+          tar -xf godot.tar.xz -C godot --strip-components=1
+          rm godot.tar.xz
+
+      - name: Компиляция Android шаблона с AES-256
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+        run: |
+          export ANDROID_NDK_ROOT=$(find "$ANDROID_HOME/ndk" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
+          cd godot
+          
+          COMMON_FLAGS="platform=android target=template_release debug_symbols=no optimize=size script_aes256_encryption_key=${{ secrets.GODOT_AES_KEY }} -j$(nproc)"
+          
+          scons $COMMON_FLAGS arch=arm64 generate_apk=no
+          scons $COMMON_FLAGS arch=arm32 generate_apk=no
+          scons $COMMON_FLAGS arch=x86_64 generate_apk=no
+          
+          cd platform/android/java
+          ./gradlew generateGodotTemplates
+
+      - name: Выгрузка готового шаблона
+        uses: actions/upload-artifact@v4
+        with:
+          name: godot-protected-android-template
+          path: |
+            godot/bin/*.apk
+            godot/bin/*.aab
+          if-no-files-found: error
