@@ -35,8 +35,24 @@ jobs:
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
           export ANDROID_NDK_ROOT=$(find "$ANDROID_HOME/ndk" -maxdepth 1 -mindepth 1 | sort -V | tail -n 1)
-          cd godot
           
+          mkdir -p ~/.gradle/init.d
+          cat << 'EOF' > ~/.gradle/init.d/repos.gradle
+          allprojects {
+              buildscript {
+                  repositories {
+                      google()
+                      mavenCentral()
+                  }
+              }
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+          EOF
+
+          cd godot
           COMMON_FLAGS="platform=android target=template_release debug_symbols=no optimize=size script_aes256_encryption_key=${{ secrets.GODOT_AES_KEY }} -j$(nproc)"
           
           scons $COMMON_FLAGS arch=arm64 generate_apk=no
@@ -44,7 +60,7 @@ jobs:
           scons $COMMON_FLAGS arch=x86_64 generate_apk=no
           
           cd platform/android/java
-          ./gradlew generateGodotTemplates
+          ./gradlew generateGodotTemplates --refresh-dependencies
 
       - name: Выгрузка готового шаблона
         uses: actions/upload-artifact@v4
