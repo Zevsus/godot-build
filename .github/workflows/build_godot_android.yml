@@ -58,6 +58,7 @@ jobs:
           scons $COMMON_FLAGS arch=arm64 generate_apk=no
           scons $COMMON_FLAGS arch=arm32 generate_apk=no
           scons $COMMON_FLAGS arch=x86_64 generate_apk=no
+          scons $COMMON_FLAGS arch=x86_32 generate_apk=no
           
           # Очистка всех скомпилированных .so библиотек от символов через llvm-strip из NDK
           LLVM_STRIP=$(find "$ANDROID_NDK_ROOT/toolchains/llvm/prebuilt" -name "llvm-strip" | head -n 1)
@@ -73,4 +74,5 @@ jobs:
           path: |
             godot/bin/*.apk
             godot/bin/*.aab
+            godot/bin/*.aar
           if-no-files-found: error
