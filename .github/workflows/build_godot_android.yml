@@ -30,7 +30,7 @@ jobs:
           tar -xf godot.tar.xz -C godot --strip-components=1
           rm godot.tar.xz
 
-       - name: Компиляция, LTO-оптимизация и очистка символов
+      - name: Компиляция, LTO-оптимизация и очистка символов
         env:
           ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
