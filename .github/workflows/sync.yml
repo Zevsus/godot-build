@@ -8,7 +8,7 @@ on:
         required: false
         default: ''
   schedule:
-    - cron: '15 11 * * *'  # Запустится сегодня примерно в 14:15 по Москве
+    - cron: '20 16 * * *'
 
 permissions:
   contents: write
