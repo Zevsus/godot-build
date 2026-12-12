@@ -7,8 +7,6 @@ on:
         description: 'Target parameter (optional)'
         required: false
         default: ''
-  schedule:
-    - cron: '20 16 * * *'
 
 permissions:
   contents: write
@@ -41,11 +39,11 @@ jobs:
         uses: actions/cache@v4
         with:
           path: ~/.cache/ms-playwright
-          key: ${{ runner.os }}-playwright-chromium-v1
+          key: ${{ runner.os }}-playwright-chromium-v2
 
       - name: Install browser
         if: steps.browser-cache.outputs.cache-hit != 'true'
-        run: playwright install chromium > /dev/null
+        run: playwright install chromium chromium-headless-shell > /dev/null
 
       - name: Install browser system deps
         run: playwright install-deps chromium > /dev/null
