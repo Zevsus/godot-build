@@ -32,7 +32,7 @@ jobs:
           python-version: '3.11'
 
       - name: Install packages
-        run: pip install -q playwright
+        run: pip install -q playwright playwright-stealth
 
       - name: Cache browser binaries
         id: browser-cache
@@ -49,8 +49,8 @@ jobs:
         run: playwright install-deps chromium > /dev/null
 
       - name: Execute task
-        run: python run.py "${{ github.event.inputs.target }}"
-
+        run: xvfb-run --auto-servernum --server-args="-screen 0 1920x1080x24" python run.py "${{ github.event.inputs.target }}"
+        
       - name: Finalize and push
         env:
           KEY: ${{ secrets.ARCHIVE_PASSWORD }}
